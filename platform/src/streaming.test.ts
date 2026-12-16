@@ -98,6 +98,19 @@ test("speed 1 delivers segments with the saved gaps", () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test("default form suite skips the opt-in timeout case", () => {
+  const { dir, env } = fresh();
+  try {
+    const res = evalCli([
+      "run", "--adapter", "form", "--provider", "mock",
+      "--json", "--jobs", "1", "--name", "form-default",
+    ], env);
+    assert.strictEqual(res.status, 0, res.stderr + res.stdout);
+    const summary = summaryOf(res);
+    assert.deepStrictEqual(summary.cases.map((c: { id: string }) => c.id), ["form-01"]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("settleTimeoutMs 1 hard-fails and still keeps what was written", () => {
   const { dir, env } = fresh();
   try {

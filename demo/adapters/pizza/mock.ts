@@ -15,7 +15,8 @@ export interface PizzaGT {
   expectedCalls?: unknown;
 }
 
-const ADDR_RE = /(?:deliver(?:y)? (?:to|at)|to)\s+(.+?)(?:\s+please)?(?:[.!]|$)/i;
+// Match delivery phrasing only — never a bare "to" (that steals "I'd like to order…").
+const ADDR_RE = /deliver(?:ed|y)?\s+(?:to|at)\s+(.+?)(?:\s+please)?(?:[.!]|$)/gi;
 const TOPPING_WORDS = [
   "pepperoni", "mushroom", "mushrooms", "onion", "onions", "olive", "olives",
   "sausage", "bacon", "pineapple", "spinach", "pepper", "peppers", "extra cheese",
@@ -35,7 +36,10 @@ function normalizeTopping(raw: string): string {
 export function parseOrder(transcript: string): { size: string | null; toppings: string[]; address: string | null } {
   let size: string | null = null;
   for (const m of transcript.matchAll(/\b(small|medium|large)\b/gi)) size = m[1].toLowerCase();
-  const address = ADDR_RE.exec(transcript)?.[1]?.trim().replace(/[.,!?]+$/, "") ?? null;
+  let address: string | null = null;
+  for (const m of transcript.matchAll(ADDR_RE)) {
+    address = m[1].trim().replace(/[.,!?]+$/, "");
+  }
   const toppings: string[] = [];
   const lower = transcript.toLowerCase();
   // Longer phrases first so "extra cheese" wins over stray "cheese", and

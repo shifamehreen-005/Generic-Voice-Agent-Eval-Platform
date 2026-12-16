@@ -16,7 +16,7 @@
 //
 // Exit codes: 0 pass, 1 gate failed, 2 hard fail, 3 bad config, 4 provider / cost.
 // ============================================================================
-import { writeFileSync, readFileSync, existsSync, appendFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, readFileSync, existsSync, appendFileSync, mkdirSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import "../../demo/adapters/index.ts";
 import "../../adapters/index.ts";
@@ -48,6 +48,10 @@ function arg(name: string, dflt?: string): string | undefined {
 function flag(name: string): boolean { return process.argv.includes(`--${name}`); }
 function jsonMode(): boolean { return flag("json") || !process.stdout.isTTY; }
 
+/** Cases tagged like this are opt-in demos of failure modes (timeouts, etc.).
+ *  Skipped on a plain `--adapter` run unless `--case` or `--tag` asks for them. */
+const OPT_IN_TAGS = new Set(["timeout", "intentional-fail"]);
+
 function selectCases(): Case[] {
   let cases = loadCases(arg("cases", "demo/cases")!);
   const adapterFilter = arg("adapter");
@@ -69,6 +73,17 @@ function selectCases(): Case[] {
     const want = tags.split(",").map((s) => s.trim()).filter(Boolean);
     cases = cases.filter((cs) => want.some((t) => (cs.tags ?? []).includes(t)));
     if (!cases.length) throw new ConfigError(`no cases tagged ${want.join(", ")}. Check --tag against the case "tags" array.`);
+  } else if (!only) {
+    // Directory suites skip opt-in failure demos (timeouts, etc.). An explicit
+    // single-file --cases path is intentional and is not filtered.
+    const spec = arg("cases", "demo/cases")!;
+    const parts = spec.split(",").map((s) => s.trim()).filter(Boolean);
+    const onlyFiles = parts.every((p) => {
+      try { return !statSync(p).isDirectory(); } catch { return true; }
+    });
+    if (!onlyFiles) {
+      cases = cases.filter((cs) => !(cs.tags ?? []).some((t) => OPT_IN_TAGS.has(t)));
+    }
   }
   return cases;
 }

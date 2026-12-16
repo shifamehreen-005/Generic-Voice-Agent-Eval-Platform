@@ -26,6 +26,12 @@ test("parseOrder keeps the last size when the caller corrects mid-order", () => 
   assert.equal(p.address, "22 Maple Avenue");
 });
 
+test("parseOrder does not treat 'I'd like to order' as the delivery address", () => {
+  const p = parseOrder("I'd like to order a large pepperoni delivered to 14 Pine Street");
+  assert.equal(p.address, "14 Pine Street");
+  assert.equal(p.size, "large");
+});
+
 test("good mock fires size → topping → address → place_order", () => {
   const gt = { size: "large" as const, toppings: ["pepperoni", "mushroom"], address: "14 Pine Street" };
   const events = pizzaAgent(
