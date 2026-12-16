@@ -6,10 +6,43 @@
 //  2. Exactly one entry point (audioFile | segmentsFile | transcriptText) must
 //     be present.
 // ============================================================================
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, basename } from "node:path";
 import type { Case } from "./types.ts";
 import { ConfigError } from "./errors.ts";
+
+/** Directories that hold inputs for cases, not cases themselves. */
+const SKIP_DIRS = new Set(["segments", "audio", "fixtures"]);
+
+/** Recursively collect *.json case paths under a directory. */
+function collectCasePaths(dir: string, out: string[] = []): string[] {
+  let entries: string[];
+  try {
+    entries = readdirSync(dir).sort();
+  } catch {
+    return out;
+  }
+  for (const name of entries) {
+    const path = join(dir, name);
+    let st;
+    try { st = statSync(path); } catch { continue; }
+    if (st.isDirectory()) {
+      if (SKIP_DIRS.has(name) || name.startsWith(".")) continue;
+      collectCasePaths(path, out);
+      continue;
+    }
+    if (!name.endsWith(".json") || name.startsWith(".")) continue;
+    // Skip non-case JSON (e.g. a bare segments array dumped next to cases).
+    try {
+      const raw = JSON.parse(readFileSync(path, "utf8"));
+      if (!raw || typeof raw !== "object" || Array.isArray(raw) || !raw.adapter || !raw.id) continue;
+    } catch {
+      continue;
+    }
+    out.push(path);
+  }
+  return out;
+}
 
 /** Recursively drop every key that starts with "_". */
 export function stripUnderscores<T>(value: T): T {
@@ -49,20 +82,22 @@ export function loadCaseFile(path: string): Case {
   return c;
 }
 
-/** Load a glob-ish set: a directory, or a comma-separated list of files. */
+/** Load a glob-ish set: a directory (recursive), or a comma-separated list of files. */
 export function loadCases(spec: string): Case[] {
   const paths: string[] = [];
   for (const part of spec.split(",").map((s) => s.trim())) {
-    try {
-      const stat = readdirSync(part);            // directory
-      for (const f of stat.filter((f) => f.endsWith(".json")).sort()) {
-        paths.push(join(part, f));
-      }
-    } catch {
-      paths.push(part);                          // single file
+    let st;
+    try { st = statSync(part); } catch { st = null; }
+    if (st?.isDirectory()) {
+      paths.push(...collectCasePaths(part));
+    } else {
+      paths.push(part);                          // single file (validated by loadCaseFile)
     }
   }
-  return paths.map(loadCaseFile);
+  // Stable, de-duplicated order so --jobs and reports don't shuffle.
+  const seen = new Set<string>();
+  const unique = paths.filter((p) => (seen.has(p) ? false : (seen.add(p), true)));
+  return unique.map(loadCaseFile);
 }
 
 // ---- minimal JSON-Schema validator (spec §3 groundTruthSchema) -------------

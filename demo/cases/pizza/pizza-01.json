@@ -1,0 +1,27 @@
+{
+  "_readme": "Late-night pizza order. groundTruth = size + toppings + address (code-graded) and reply_facts the spoken confirmation must include (judge-graded). expectedCalls checks tool order.",
+  "id": "pizza-01",
+  "schemaVersion": 1,
+  "adapter": "pizza",
+  "transcriptText": "Hey, can I get a large pepperoni pizza with mushrooms delivered to 14 Pine Street?",
+  "referenceTranscript": "Hey, can I get a large pepperoni pizza with mushrooms delivered to 14 Pine Street?",
+  "speakers": { "primary": "S1", "roster": ["S1"] },
+  "provenance": { "kind": "gold", "author": "engine", "approvedAt": "2026-12-16" },
+  "tags": ["pizza", "order", "fun"],
+  "groundTruth": {
+    "size": "large",
+    "toppings": ["pepperoni", "mushroom"],
+    "address": "14 Pine Street",
+    "reply_facts": [
+      { "id": "rf1", "text": "large" },
+      { "id": "rf2", "text": "pepperoni" },
+      { "id": "rf3", "text": "14 Pine Street" }
+    ],
+    "expectedCalls": [
+      { "name": "set_size" },
+      { "name": "add_topping", "ordered": true },
+      { "name": "set_address", "ordered": true },
+      { "name": "place_order", "ordered": true }
+    ]
+  }
+}

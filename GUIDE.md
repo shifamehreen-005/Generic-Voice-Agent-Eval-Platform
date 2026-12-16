@@ -91,10 +91,13 @@ agent-eval/
 │   ├── adapters/
 │   │   ├── dental/        adapter.ts (contract + scoring) + mock.ts (offline agent)
 │   │   ├── receptionist/  adapter.ts + mock.ts
-│   │   └── index.ts       registers the two example adapters
-│   ├── cases/             one .json per test = what's said + the correct answer
-│   │   ├── dental-fullmouth-01.json   dental-quadrant-02.json
-│   │   └── receptionist-01.json       receptionist-02.json
+│   │   ├── pizza/         fun late-night order demo (tools + judged reply)
+│   │   ├── form/          streaming stateful form (start/onSegment/end/drain)
+│   │   ├── brief/         sectioned document + forbidden / heading checks
+│   │   └── index.ts       registers the example adapters
+│   ├── cases/             one .json per test (nested folders are discovered)
+│   │   ├── dental-*.json  receptionist-*.json
+│   │   ├── pizza/         form/  brief/
 │   ├── prompts/           good vs weak system prompts (for the real-agent demo)
 │   │   ├── dental-good.txt   dental-weak.txt
 │   │   └── receptionist-good.txt  receptionist-weak.txt
@@ -337,13 +340,13 @@ and get the readable summary back. A wrapper around the CLI that already exists.
 
 Small, non-blocking gaps, on record so they're not surprises:
 
-- **`segmentsFile` isn't loaded yet.** `audioFile` real STT works (`--stt openai`);
-  pre-cached `segmentsFile` input is not wired.
-- **Per-call latency is approximate.** `trajectory.ts` pairs a tool call to the next
-  `tool_result` by order, not a call id — fine for the (currently synthetic) latency
-  stat, not yet exact. A `callId` on events is the clean fix.
-- **No parallelism.** `runSet()` is sequential; large suites would want a `--jobs` flag.
 - **Judge weights** are per-adapter (`judgeWeight`) rather than a full `config/score.json`.
 - **CLI parsing is hand-rolled** — works, help text is basic.
+- **Live multi-turn audio bridge** (sim-user TTS ↔ agent ASR in a loop) is not built;
+  cases are still one-shot inputs (`audioFile` / `segmentsFile` / `transcriptText`).
+  That matches OpenAI’s cookbook pattern for tool+judge grading; a NeMo-style live
+  bridge is roadmap work.
 
-None affect the correctness of the scores; they're phase-2 polish.
+Resolved (kept here so old notes don’t mislead): `segmentsFile` streaming delivery,
+`callId` pairing, `--jobs` parallelism, agent-event cache, `--json` / `summary.json`,
+`eval doctor`, and mismatch `heard`/`said`/`layer` feedback are all in the engine today.

@@ -130,10 +130,17 @@ induce a concrete, gradeable error.
 ## 5. Project layout
 
 **`demo/` holds all examples; `adapters/` is where your agent goes.**
-Everything sample — the two example adapters, their cases, their prompts, the audio
+Everything sample — the example adapters, their cases, their prompts, the audio
 generator — lives under `demo/` and is safe to delete. The top-level `adapters/` folder is
 for your own agents, seeded with a heavily-commented `sample-agent.ts` template and a
-runnable `sample-case.json`.
+runnable `sample-case.json`. Nested case folders under `demo/cases/` are discovered
+recursively (segments/audio directories are skipped) so streaming and multi-file demos stay
+organized without forcing `--cases` paths.
+
+**Pizza is the fun end-to-end showcase; clinical demos stay for realism.**
+A late-night pizza order covers tools + judged confirmation on a use case anyone can
+follow in thirty seconds, while dental/receptionist keep the “real product” story. Free
+mocks come first (`npm run smoke`); paid STT/LLM/TTS stay optional behind `.env`.
 
 **Files are named for what they are.**
 Inside each adapter, `adapter.ts` is the contract + scoring rules and `mock.ts` is the

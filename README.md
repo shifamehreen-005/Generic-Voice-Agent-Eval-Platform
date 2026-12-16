@@ -6,9 +6,9 @@ result is wrong, you usually can't tell **which step broke**. This tool runs the
 agent on test cases, scores it against a known-correct answer key, and **fails the
 build when a new version gets worse** — so you catch mistakes before your users do.
 
-The engine is **domain-agnostic** — point it at any voice/tool-calling agent. One of the
-demos mirrors a real product category: an assistant that hears a clinician dictate and
-fills a patient chart.
+The engine is **domain-agnostic** — point it at any voice/tool-calling agent. Demos
+cover a clinician dictating a chart, a front-desk booking call, a late-night pizza
+order, a streaming form filler, and a sectioned clinical brief.
 
 > **New here?** This README gets you running. For the deep version — architecture,
 > the sample test cases explained, and the roadmap — see **[GUIDE.md](./GUIDE.md)**.
@@ -95,19 +95,18 @@ adapters/         YOUR agents go here
 demo/             WORKING EXAMPLES to read and learn from
   adapters/
     dental/         charts teeth from dictation (no spoken reply)
-      adapter.ts      the adapter: runs the agent + the scoring rules
-      mock.ts         an offline fake agent (so it runs with no API key)
-      score.test.ts   unit tests for the scorer
     receptionist/   books/reschedules + a spoken reply that gets judged
-      adapter.ts
-      mock.ts
-    index.ts        registers the two example adapters
-  cases/          example tests — one .json each = what's said + the correct answer
+    pizza/          late-night pizza order (fun end-to-end showcase)
+    form/           streaming stateful form (segments arrive one at a time)
+    brief/          sectioned document + forbidden-word / heading checks
+    index.ts        registers the example adapters
+  cases/          example tests — nested folders are discovered automatically
   prompts/        good-vs-weak system prompts for the real-agent demo
   gen-audio.ts    turns case transcripts into real speech (text-to-speech)
 
 results/          the tool writes these — grouped by adapter:
   <adapter>/<run>/report.html    ← open this
+  <adapter>/<run>/summary.json   one-object JSON for coding agents
   <adapter>/<run>/report.json    scores as data    ·  gate.json  pass/fail + why
   <adapter>/<run>/cases/<id>/…   per case: events, produced, segments, score, judge, trace
   index.json                     history of every run
@@ -123,14 +122,15 @@ fills `results/`.** The whole `demo/` folder is just examples — safe to delete
 ```bash
 npm install
 npm test                                                    # checks the grader itself
+npm run smoke                                               # free end-to-end across all demos
 
 # EXAMPLE agent: a good run, then a broken one — watch the gate catch the regression
-npm run eval -- run --adapter receptionist --provider mock       --name smoke
-npm run eval -- run --adapter receptionist --provider mock-bug   # → "smoke v2"
+npm run eval -- run --adapter pizza --provider mock       --name demo
+npm run eval -- run --adapter pizza --provider mock-bug   # → gate FAILS
 ```
 
-Every run prints a clean table and writes **`results/receptionist/smoke-v2/report.html`**
-— open it in a browser to see the flow, the scores, and what to fix.
+Every run writes **`results/<adapter>/<run>/report.html`** — open it in a browser —
+and **`summary.json`** (also printed with `--json`) so a coding agent can drive the loop.
 
 Run the **sample template agent** (your own folder) end to end:
 
@@ -138,25 +138,30 @@ Run the **sample template agent** (your own folder) end to end:
 npm run eval -- run --cases adapters/sample-case.json --adapter sample
 ```
 
-### The two example agents
+### Demo agents (all free with `--provider mock`)
 
 | domain | what the agent does | what we catch |
 |---|---|---|
-| **dental** | hears pocket depths, charts each tooth | mis-heard numbers, wrong tooth, wrong order |
+| **pizza** | takes a late-night order (size, toppings, address) + confirms | wrong size, invented “free delivery”, missing facts |
 | **receptionist** | books/reschedules + says a spoken reply | wrong slot, invented info, bad wording, wrong tool order |
+| **dental** | hears pocket depths, charts each tooth | mis-heard numbers, wrong tooth, wrong order |
+| **form** | fills fields from streaming segments; revises on correction | speaker mix-ups, settle timeouts |
+| **brief** | writes a sectioned note from a visit | missing fact, invented line, forbidden word, bad headings |
 
-Each runs offline (`--provider mock`), broken-on-purpose (`mock-bug`), or with a
-**real** LLM agent (`--provider openai` / `anthropic`, needs a key).
+Each runs offline (`--provider mock`), broken-on-purpose (`mock-bug` where wired), or with a
+**real** LLM agent (`--provider openai` / `anthropic`, needs a key). Prefer mock first.
 
 ### Commands
 
 | command | what it does |
 |---|---|
-| `run --adapter <d> [--cases <path>] [--provider …] [--stt mock\|openai] [--name x]` | run, score, gate, write the HTML report |
+| `doctor` | check node, keys, cache, adapters |
+| `run --adapter <d> [--cases <path>] [--provider …] [--stt mock\|openai] [--name x] [--json]` | run, score, gate, write HTML + summary |
 | `score --run "<name>"` | **re-score** saved runs with the current rules (no inference) |
 | `html --run "<name>"` | (re)write the HTML report |
 | `runs` | list past runs + pass/fail |
-| `show --run "<name>" --case <id>` | one case in the terminal |
+| `show --run "<name>" --case <id>` | one case’s mismatch blocks (heard / said / layer) |
+| `diff --a <run> --b <run>` | only the cells that changed |
 | `gate --baseline "<a>" --candidate "<b>"` | compare two runs (exit 1 if worse) |
 | `cases` / `lint` | list / validate your test cases |
 

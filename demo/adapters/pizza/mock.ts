@@ -1,0 +1,87 @@
+// ============================================================================
+// mock.ts — offline late-night pizza voice agent (free, no API key).
+//
+// Parses a caller's order from the transcript and fires tools. "mock-bug"
+// books the wrong size and invents a free-delivery claim so the gate and
+// the judge have something real to catch.
+// ============================================================================
+import type { AgentEvent } from "../../../platform/src/types.ts";
+
+export interface PizzaGT {
+  size: "small" | "medium" | "large";
+  toppings: string[];
+  address: string;
+  reply_facts?: { id: string; text: string }[];
+  expectedCalls?: unknown;
+}
+
+const SIZE_RE = /\b(small|medium|large)\b/i;
+const ADDR_RE = /(?:deliver(?:y)? (?:to|at)|to)\s+(.+?)(?:\s+please)?(?:[.!]|$)/i;
+const TOPPING_WORDS = [
+  "pepperoni", "mushroom", "mushrooms", "onion", "onions", "olive", "olives",
+  "sausage", "bacon", "pineapple", "spinach", "pepper", "peppers", "extra cheese",
+];
+
+function normalizeTopping(raw: string): string {
+  const t = raw.toLowerCase().replace(/s$/, ""); // mushrooms → mushroom
+  if (t === "pepper" || t === "peppers") return "pepper";
+  if (t === "olive" || t === "olives") return "olive";
+  if (t === "onion" || t === "onions") return "onion";
+  if (t === "extra cheese" || t === "extra-cheese") return "extra cheese";
+  return t;
+}
+
+/** Pull size / toppings / address out of free speech. Deterministic, offline. */
+export function parseOrder(transcript: string): { size: string | null; toppings: string[]; address: string | null } {
+  const size = SIZE_RE.exec(transcript)?.[1]?.toLowerCase() ?? null;
+  const address = ADDR_RE.exec(transcript)?.[1]?.trim().replace(/[.,!?]+$/, "") ?? null;
+  const toppings: string[] = [];
+  const lower = transcript.toLowerCase();
+  // Longer phrases first so "extra cheese" wins over stray "cheese", and
+  // word boundaries so "pepperoni" does not also match "pepper".
+  const sorted = [...TOPPING_WORDS].sort((a, b) => b.length - a.length);
+  for (const word of sorted) {
+    const re = new RegExp(`(?:^|[^a-z])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[^a-z]|$)`, "i");
+    if (re.test(lower)) {
+      const n = normalizeTopping(word);
+      if (!toppings.includes(n)) toppings.push(n);
+    }
+  }
+  return { size, toppings, address };
+}
+
+export function pizzaAgent(transcript: string, gt: PizzaGT, buggy: boolean): AgentEvent[] {
+  const ev: AgentEvent[] = [];
+  let t = 100;
+  const call = (name: string, args: Record<string, unknown>, data?: unknown) => {
+    const callId = `p${ev.length}`;
+    ev.push({ atMs: t, kind: "tool_call", name, args, callId, sourceSegmentIds: [0] });
+    ev.push({ atMs: t + 40, kind: "tool_result", callId, ok: true, data });
+    t += 160;
+  };
+
+  const parsed = parseOrder(transcript);
+  const size = buggy ? (parsed.size === "large" ? "medium" : "large") : (parsed.size ?? gt.size);
+  const toppings = parsed.toppings.length ? parsed.toppings : [...gt.toppings];
+  const address = parsed.address ?? gt.address;
+
+  call("set_size", { size });
+  for (const topping of toppings) call("add_topping", { topping });
+  call("set_address", { address });
+  call("place_order", { size, toppings, address }, { confirmed: true, etaMin: 35 });
+
+  const toppingList = toppings.length
+    ? toppings.length === 1
+      ? toppings[0]
+      : `${toppings.slice(0, -1).join(", ")} and ${toppings[toppings.length - 1]}`
+    : "cheese";
+
+  // Reply only restates caller facts — no invented ETA (the support judge
+  // would correctly flag "thirty-five minutes" as ungrounded).
+  let reply = `Got it — one ${size} pizza with ${toppingList}, heading to ${address}.`;
+  if (buggy) reply += " Delivery is free tonight and we guarantee it arrives hot.";
+
+  ev.push({ atMs: t, kind: "assistant_text", data: reply, sourceSegmentIds: [0] });
+  ev.push({ atMs: t + 20, kind: "end", sourceSegmentIds: [0] });
+  return ev;
+}

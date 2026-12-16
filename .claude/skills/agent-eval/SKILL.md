@@ -89,4 +89,6 @@ For an agent that hears segments and keeps state, copy `demo/adapters/form/adapt
 
 A long reply uses `judgeSpec`: `facts` (optional `section`), `forbidden`, `sections` (headings, in order, once). Forbidden words and heading order are code. Facts stay quote-anchored. The model is `config/judge.json`. `--judge-model` overrides it. See `demo/cases/brief`.
 
+Worked free demos (no key): `dental`, `receptionist`, `pizza`, `form`, `brief`. Prefer `npm run smoke` first. Pizza is the fun end-to-end showcase (`tools` + judged confirmation); `mock-bug` invents free delivery so the gate fails.
+
 `eval score --run <id>` re-grades saved events with no model calls. The platform owns `SCORER_VERSION`.

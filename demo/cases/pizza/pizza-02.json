@@ -1,0 +1,27 @@
+{
+  "_readme": "A tighter order: medium, one topping, different address. Used as a second free smoke case so the suite isn't a single-scenario toy.",
+  "id": "pizza-02",
+  "schemaVersion": 1,
+  "adapter": "pizza",
+  "transcriptText": "I'd like a medium pizza with extra cheese, delivery to 88 Harbor Road please.",
+  "referenceTranscript": "I'd like a medium pizza with extra cheese, delivery to 88 Harbor Road please.",
+  "speakers": { "primary": "S1", "roster": ["S1"] },
+  "provenance": { "kind": "gold", "author": "engine", "approvedAt": "2026-12-16" },
+  "tags": ["pizza", "order", "fun"],
+  "groundTruth": {
+    "size": "medium",
+    "toppings": ["extra cheese"],
+    "address": "88 Harbor Road",
+    "reply_facts": [
+      { "id": "rf1", "text": "medium" },
+      { "id": "rf2", "text": "extra cheese" },
+      { "id": "rf3", "text": "88 Harbor Road" }
+    ],
+    "expectedCalls": [
+      { "name": "set_size" },
+      { "name": "add_topping", "ordered": true },
+      { "name": "set_address", "ordered": true },
+      { "name": "place_order", "ordered": true }
+    ]
+  }
+}
