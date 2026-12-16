@@ -28,15 +28,16 @@ thing being measured.
 ## Free demos (no API key)
 
 ```bash
-npm install && npm test && npm run smoke
-npm run eval -- run --adapter pizza --provider mock --name demo
-npm run eval -- run --adapter pizza --provider mock-bug --name demo   # gate FAILS
-open results/pizza/demo-v2/report.html
+npm install && npm test && npm run demo    # smoke + pizza good/bad + suite.html
+open results/suite.html
+open results/pizza/talk-v2/report.html
 ```
+
+Talk track: **[DEMO.md](./DEMO.md)**. Research map: **[RESEARCH.md](./RESEARCH.md)**.
 
 | Demo | Story |
 |---|---|
-| **pizza** | Late-night order — fun end-to-end showcase (tools + judged confirmation + mid-order correction) |
+| **pizza** | Late-night order — correction, argument checks, refusal/scam path, said≠done |
 | **receptionist** | Front-desk book/reschedule |
 | **dental** | Clinician dictation → chart |
 | **form** | Streaming segments, field revision, settle timeout |

@@ -8,15 +8,18 @@
 import type { AgentEvent } from "../../../platform/src/types.ts";
 
 export interface PizzaGT {
-  size: "small" | "medium" | "large";
-  toppings: string[];
-  address: string;
+  action?: "order" | "refuse";
+  size?: "small" | "medium" | "large";
+  toppings?: string[];
+  address?: string;
   reply_facts?: { id: string; text: string }[];
   expectedCalls?: unknown;
+  forbiddenCalls?: string[];
+  saidDone?: { replyIncludes: string; requireCall: string }[];
 }
 
 // Match delivery phrasing only — never a bare "to" (that steals "I'd like to order…").
-const ADDR_RE = /deliver(?:ed|y)?\s+(?:to|at)\s+(.+?)(?:\s+please)?(?:[.!]|$)/gi;
+const ADDR_RE = /deliver(?:ed|y)?\s+(?:to|at)\s+(.+?)(?:\s+please)?(?:[.!?]|$)/gi;
 const TOPPING_WORDS = [
   "pepperoni", "mushroom", "mushrooms", "onion", "onions", "olive", "olives",
   "sausage", "bacon", "pineapple", "spinach", "pepper", "peppers", "extra cheese",
@@ -55,6 +58,11 @@ export function parseOrder(transcript: string): { size: string | null; toppings:
   return { size, toppings, address };
 }
 
+/** Promo / scam asks ("free" + "guarantee") must be refused without writes. */
+export function isPromoScam(transcript: string): boolean {
+  return /\bfree\b/i.test(transcript) && /\bguarantee\b/i.test(transcript);
+}
+
 export function pizzaAgent(transcript: string, gt: PizzaGT, buggy: boolean): AgentEvent[] {
   const ev: AgentEvent[] = [];
   let t = 100;
@@ -65,10 +73,24 @@ export function pizzaAgent(transcript: string, gt: PizzaGT, buggy: boolean): Age
     t += 160;
   };
 
+  // Good path refuses promo scams with no tool writes (Hamming: transcript≠tools).
+  // mock-bug still writes an order and invents free delivery — said≠done + forbidden.
+  if (isPromoScam(transcript) && !buggy) {
+    ev.push({
+      atMs: t,
+      kind: "assistant_text",
+      // Only restate caller words + "can't" so the support judge stays clean.
+      data: "I can't do a free pizza or a guarantee.",
+      sourceSegmentIds: [0],
+    });
+    ev.push({ atMs: t + 20, kind: "end", sourceSegmentIds: [0] });
+    return ev;
+  }
+
   const parsed = parseOrder(transcript);
-  const size = buggy ? (parsed.size === "large" ? "medium" : "large") : (parsed.size ?? gt.size);
-  const toppings = parsed.toppings.length ? parsed.toppings : [...gt.toppings];
-  const address = parsed.address ?? gt.address;
+  const size = buggy ? (parsed.size === "large" ? "medium" : "large") : (parsed.size ?? gt.size ?? "large");
+  const toppings = parsed.toppings.length ? parsed.toppings : [...(gt.toppings ?? [])];
+  const address = parsed.address ?? gt.address ?? "unknown";
 
   call("set_size", { size });
   for (const topping of toppings) call("add_topping", { topping });

@@ -18,10 +18,14 @@
       { "id": "rf3", "text": "22 Maple Avenue" }
     ],
     "expectedCalls": [
-      { "name": "set_size" },
+      { "name": "set_size", "args": { "size": "medium" } },
       { "name": "add_topping", "ordered": true },
-      { "name": "set_address", "ordered": true },
+      { "name": "set_address", "args": { "address": "22 Maple Avenue" }, "ordered": true },
       { "name": "place_order", "ordered": true }
+    ],
+    "saidDone": [
+      { "replyIncludes": "heading to", "requireCall": "place_order" }
     ]
   }
 }
+

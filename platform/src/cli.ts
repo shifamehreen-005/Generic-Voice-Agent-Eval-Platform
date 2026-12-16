@@ -514,7 +514,7 @@ function cmdDoctor() {
 }
 
 const usage =
-  `usage: eval <run|score|gate|lint|draft|cases|runs|show|diff|doctor|html>\n` +
+  `usage: eval <run|score|gate|lint|draft|cases|runs|show|diff|doctor|html|suite>\n` +
   `  run    --adapter <name> [--provider mock|mock-bug|openai|anthropic] [--json]\n` +
   `         [--case <id>] [--tag a,b] [--failed-only] [--fail-fast] [--no-cache]\n` +
   `         [--max-cost <usd>] [--jobs N] [--repeat N] [--speed 0|1] [--explain] [--name x]\n` +
@@ -530,10 +530,18 @@ const usage =
   `adapters: ${allAdapters().join(", ")}`;
 
 const cmd = process.argv[2];
+async function cmdSuite() {
+  const { buildSuiteHtml } = await import("./suite.ts");
+  const { path, rows } = buildSuiteHtml();
+  console.log(jsonMode()
+    ? JSON.stringify({ suite: path, adapters: rows })
+    : `suite → ${path} (${rows} adapters)`);
+}
+
 const table: Record<string, () => void | Promise<void>> = {
   run: cmdRun, score: cmdScore, gate: cmdGate, lint: cmdLint,
   draft: cmdDraft, cases: cmdCases, runs: cmdRuns, show: cmdShow,
-  diff: cmdDiff, html: cmdHtml, doctor: cmdDoctor,
+  diff: cmdDiff, html: cmdHtml, doctor: cmdDoctor, suite: cmdSuite,
 };
 if (!cmd || cmd === "help" || cmd === "--help") {
   console.log(usage);

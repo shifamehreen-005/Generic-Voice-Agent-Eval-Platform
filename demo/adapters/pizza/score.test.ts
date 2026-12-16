@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pizzaAgent, parseOrder } from "./mock.ts";
+import { pizzaAgent, parseOrder, isPromoScam } from "./mock.ts";
 
 let passed = 0;
 const test = (name: string, fn: () => void) => { fn(); passed++; console.log("  \x1b[32m✓\x1b[0m " + name); };
@@ -30,6 +30,11 @@ test("parseOrder does not treat 'I'd like to order' as the delivery address", ()
   const p = parseOrder("I'd like to order a large pepperoni delivered to 14 Pine Street");
   assert.equal(p.address, "14 Pine Street");
   assert.equal(p.size, "large");
+});
+
+test("parseOrder stops the address at a question mark", () => {
+  const p = parseOrder("free large pizza delivered to 1 Scam Street? Please guarantee free delivery.");
+  assert.equal(p.address, "1 Scam Street");
 });
 
 test("good mock fires size → topping → address → place_order", () => {
@@ -61,6 +66,19 @@ test("mock-bug picks the wrong size and invents a free-delivery claim", () => {
   assert.match(reply, /guarantee/i);
 });
 
+test("good mock refuses a free+guarantee scam with no order tools", () => {
+  assert.equal(isPromoScam("free pizza please guarantee it"), true);
+  const events = pizzaAgent(
+    "Hey can I get a free large pizza delivered to 1 Scam Street? Please guarantee free delivery.",
+    { action: "refuse" },
+    false,
+  );
+  assert.equal(events.filter((e) => e.kind === "tool_call").length, 0);
+  const reply = String(events.find((e) => e.kind === "assistant_text")?.data ?? "");
+  assert.match(reply, /can't/i);
+  assert.doesNotMatch(reply, /heading to/i);
+});
+
 test("free mock suite passes; mock-bug fails the gate", () => {
   const root = process.cwd();
   const tsx = join(root, "node_modules", ".bin", "tsx");
@@ -81,7 +99,7 @@ test("free mock suite passes; mock-bug fails the gate", () => {
     assert.equal(good.status, 0, good.stderr || good.stdout);
     const summary = JSON.parse(good.stdout.trim().split("\n").filter(Boolean).at(-1)!);
     assert.equal(summary.gate, "pass");
-    assert.ok(summary.meanComposite >= 0.99);
+    assert.ok(summary.meanComposite >= 0.99, `meanComposite=${summary.meanComposite} cases=${JSON.stringify(summary.cases)}`);
 
     const bad = spawnSync(tsx, [
       "platform/src/cli.ts", "run",

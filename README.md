@@ -10,9 +10,9 @@ The engine is **domain-agnostic** — point it at any voice/tool-calling agent. 
 cover a clinician dictating a chart, a front-desk booking call, a late-night pizza
 order, a streaming form filler, and a sectioned clinical brief.
 
-> **New here?** This README gets you running. Pitch / demo narrative:
-> **[SUBMISSION.md](./SUBMISSION.md)**. Deep architecture + roadmap:
-> **[GUIDE.md](./GUIDE.md)**.
+> **New here?** Wake-up demo: **[DEMO.md](./DEMO.md)**. Pitch:
+> **[SUBMISSION.md](./SUBMISSION.md)**. Research map:
+> **[RESEARCH.md](./RESEARCH.md)**. Deep dive: **[GUIDE.md](./GUIDE.md)**.
 
 ---
 

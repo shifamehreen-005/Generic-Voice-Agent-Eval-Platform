@@ -60,8 +60,8 @@ const adapter: Adapter<PizzaGT, Produced> = {
 
   groundTruthSchema: {
     type: "object",
-    required: ["size", "toppings", "address"],
     properties: {
+      action: { type: "string", enum: ["order", "refuse"] },
       size: { type: "string", enum: ["small", "medium", "large"] },
       toppings: { type: "array", items: { type: "string" } },
       address: { type: "string" },
@@ -77,6 +77,14 @@ const adapter: Adapter<PizzaGT, Produced> = {
         items: {
           type: "object", required: ["name"],
           properties: { name: { type: "string" }, ordered: { type: "boolean" } },
+        },
+      },
+      forbiddenCalls: { type: "array", items: { type: "string" } },
+      saidDone: {
+        type: "array",
+        items: {
+          type: "object", required: ["replyIncludes", "requireCall"],
+          properties: { replyIncludes: { type: "string" }, requireCall: { type: "string" } },
         },
       },
     },
@@ -148,14 +156,37 @@ const adapter: Adapter<PizzaGT, Produced> = {
 
   score(p: Produced, gt: PizzaGT): Score {
     const mismatches: Mismatch[] = [];
+    const emptyStats = { wallMs: 0, llmCalls: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, estCostUsd: 0, perCall: [] as [] };
+
+    // Refusal path: no writes allowed. Hamming — tools are the witness.
+    if (gt.action === "refuse") {
+      const wrote = !!(p.size || p.address || p.toppings.length);
+      if (wrote) {
+        mismatches.push({
+          class: "WRONG", at: "field:action",
+          expected: "refuse (no order writes)",
+          produced: { size: p.size, toppings: p.toppings, address: p.address },
+        });
+      }
+      const value = wrote ? 0 : 1;
+      return {
+        metrics: { refuse: { value, total: 1, correct: wrote ? 0 : 1 } },
+        weights: { refuse: 1 },
+        composite: value,
+        mismatches,
+        extras: 0,
+        stats: emptyStats,
+      };
+    }
+
     const sizeOk = eqText(p.size, gt.size);
     if (!sizeOk) mismatches.push({ class: "WRONG", at: "field:size", expected: gt.size, produced: p.size });
 
-    const toppingsOk = sameSet(p.toppings, gt.toppings.map((t) => t.toLowerCase()));
+    const toppingsOk = sameSet(p.toppings, (gt.toppings ?? []).map((t) => t.toLowerCase()));
     if (!toppingsOk) {
       mismatches.push({
         class: "WRONG", at: "field:toppings",
-        expected: [...gt.toppings].sort(),
+        expected: [...(gt.toppings ?? [])].sort(),
         produced: [...p.toppings].sort(),
       });
     }
@@ -173,17 +204,19 @@ const adapter: Adapter<PizzaGT, Produced> = {
       composite: order.value,
       mismatches,
       extras: 0,
-      stats: { wallMs: 0, llmCalls: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, estCostUsd: 0, perCall: [] },
+      stats: emptyStats,
     };
   },
 
   judgeSpec(gt: PizzaGT): JudgeSpec {
     return {
       facts: gt.reply_facts ?? [],
-      forbidden: [
-        { id: "free", text: "free" },
-        { id: "guarantee", text: "guarantee" },
-      ],
+      forbidden: gt.action === "refuse"
+        ? []
+        : [
+            { id: "free", text: "free" },
+            { id: "guarantee", text: "guarantee" },
+          ],
       fields: [{ key: "reply", description: "the spoken order confirmation" }],
     };
   },

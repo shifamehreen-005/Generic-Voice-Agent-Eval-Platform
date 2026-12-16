@@ -17,6 +17,7 @@ import { runJudge, type JudgeResult, type JudgeClient } from "./judge.ts";
 import { round } from "./util.ts";
 import { attachFeedback } from "./feedback.ts";
 import { ConfigError } from "./errors.ts";
+import { scoreSaidDone, scoreForbiddenCalls, type SaidDoneRule } from "./saidDone.ts";
 
 export interface CaseResult {
   caseId: string;
@@ -36,7 +37,7 @@ export interface CaseResult {
 const EMPTY_STATS = { wallMs: 0, llmCalls: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, estCostUsd: 0, perCall: [] };
 
 // Bump when the scoring rules change, so a re-score is traceable (spec §18).
-export const SCORER_VERSION = "1.0.0";
+export const SCORER_VERSION = "1.1.0";
 
 function judgeMetrics(j: JudgeResult): { metrics: Record<string, MetricValue>; composite: number } {
   const metrics: Record<string, MetricValue> = { coverage: j.coverage, support: j.support };
@@ -70,6 +71,15 @@ export async function scoreCase(
     judge = runJudge(adapter.judgeSpec(gt), target, rr.transcriptText, judgeClient);
     judgePart = judgeMetrics(judge);
   }
+
+  // Hamming / Coval: reply claims vs tool trace, and tools banned on this path.
+  const replyText = adapter.judgeTarget && produced != null
+    ? adapter.judgeTarget(produced)
+    : String((produced as { reply?: string } | null)?.reply ?? "");
+  const consistency = [
+    ...scoreSaidDone(rr.events, replyText, (gt?.saidDone ?? []) as SaidDoneRule[]),
+    ...scoreForbiddenCalls(rr.events, (gt?.forbiddenCalls ?? []) as string[]),
+  ];
 
   // Turn judge verdicts into mismatches:
   //  - grammar: a real error the judge found and DID quote => GRAMMAR.
@@ -107,14 +117,20 @@ export async function scoreCase(
     const composite = round((1 - jw) * det.composite + jw * judgePart.composite);
     const jkeys = Object.keys(judgePart.metrics);
     const weights = { ...scale(det.weights, 1 - jw), ...Object.fromEntries(jkeys.map((k) => [k, round(jw / jkeys.length)])) };
-    score = { metrics, composite, weights, mismatches: [...det.mismatches, ...judgeMismatches()], extras: det.extras, stats: rr.stats };
+    score = { metrics, composite, weights, mismatches: [...det.mismatches, ...judgeMismatches(), ...consistency], extras: det.extras, stats: rr.stats };
   } else if (det) {
-    score = { ...det, stats: rr.stats };
+    score = { ...det, mismatches: [...det.mismatches, ...consistency], stats: rr.stats };
   } else if (judgePart) {
     score = { metrics: judgePart.metrics, composite: judgePart.composite,
-      weights: even(Object.keys(judgePart.metrics)), mismatches: judgeMismatches(), extras: 0, stats: rr.stats };
+      weights: even(Object.keys(judgePart.metrics)), mismatches: [...judgeMismatches(), ...consistency], extras: 0, stats: rr.stats };
   } else {
     throw new ConfigError(`adapter "${adapter.name}" has neither score() nor judgeSpec(). Add one of them.`);
+  }
+
+  // Consistency failures always pull the composite down (said≠done is not a soft miss).
+  if (consistency.length) {
+    const penalty = Math.min(0.5, 0.25 * consistency.length);
+    score = { ...score, composite: round(Math.max(0, score.composite - penalty)) };
   }
 
   score = {

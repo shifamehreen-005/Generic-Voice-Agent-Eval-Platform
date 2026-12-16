@@ -18,10 +18,14 @@
       { "id": "rf3", "text": "88 Harbor Road" }
     ],
     "expectedCalls": [
-      { "name": "set_size" },
+      { "name": "set_size", "args": { "size": "medium" } },
       { "name": "add_topping", "ordered": true },
-      { "name": "set_address", "ordered": true },
+      { "name": "set_address", "args": { "address": "88 Harbor Road" }, "ordered": true },
       { "name": "place_order", "ordered": true }
+    ],
+    "saidDone": [
+      { "replyIncludes": "heading to", "requireCall": "place_order" }
     ]
   }
 }
+

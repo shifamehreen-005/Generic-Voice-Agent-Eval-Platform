@@ -18,10 +18,14 @@
       { "id": "rf3", "text": "14 Pine Street" }
     ],
     "expectedCalls": [
-      { "name": "set_size" },
+      { "name": "set_size", "args": { "size": "large" } },
       { "name": "add_topping", "ordered": true },
-      { "name": "set_address", "ordered": true },
+      { "name": "set_address", "args": { "address": "14 Pine Street" }, "ordered": true },
       { "name": "place_order", "ordered": true }
+    ],
+    "saidDone": [
+      { "replyIncludes": "heading to", "requireCall": "place_order" }
     ]
   }
 }
+
