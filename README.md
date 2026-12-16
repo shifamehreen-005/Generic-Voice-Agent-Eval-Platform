@@ -10,8 +10,9 @@ The engine is **domain-agnostic** — point it at any voice/tool-calling agent. 
 cover a clinician dictating a chart, a front-desk booking call, a late-night pizza
 order, a streaming form filler, and a sectioned clinical brief.
 
-> **New here?** This README gets you running. For the deep version — architecture,
-> the sample test cases explained, and the roadmap — see **[GUIDE.md](./GUIDE.md)**.
+> **New here?** This README gets you running. Pitch / demo narrative:
+> **[SUBMISSION.md](./SUBMISSION.md)**. Deep architecture + roadmap:
+> **[GUIDE.md](./GUIDE.md)**.
 
 ---
 
@@ -142,7 +143,7 @@ npm run eval -- run --cases adapters/sample-case.json --adapter sample
 
 | domain | what the agent does | what we catch |
 |---|---|---|
-| **pizza** | takes a late-night order (size, toppings, address) + confirms | wrong size, invented “free delivery”, missing facts |
+| **pizza** | late-night order + mid-call size correction + confirms | wrong size, invented “free delivery”, missed correction |
 | **receptionist** | books/reschedules + says a spoken reply | wrong slot, invented info, bad wording, wrong tool order |
 | **dental** | hears pocket depths, charts each tooth | mis-heard numbers, wrong tooth, wrong order |
 | **form** | fills fields from streaming segments; revises on correction | speaker mix-ups, settle timeouts |

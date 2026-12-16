@@ -18,6 +18,14 @@ test("parseOrder pulls size, toppings, and address from casual speech", () => {
   assert.equal(p.address, "14 Pine Street");
 });
 
+test("parseOrder keeps the last size when the caller corrects mid-order", () => {
+  const p = parseOrder("large pepperoni — wait, make that a medium — with olives, delivered to 22 Maple Avenue");
+  assert.equal(p.size, "medium");
+  assert.ok(p.toppings.includes("pepperoni"));
+  assert.ok(p.toppings.includes("olive"));
+  assert.equal(p.address, "22 Maple Avenue");
+});
+
 test("good mock fires size → topping → address → place_order", () => {
   const gt = { size: "large" as const, toppings: ["pepperoni", "mushroom"], address: "14 Pine Street" };
   const events = pizzaAgent(

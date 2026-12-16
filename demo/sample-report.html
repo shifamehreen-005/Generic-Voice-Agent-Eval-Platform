@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>smoke v2</title>
+<title>showcase v1</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
   :root{--bg:#f4f6f7;--card:#fff;--line:#e6e9eb;--ink:#1c252b;--dim:#71808a;--ok:#2f8f57;--warn:#c08a2b;--bad:#cf4b3f;--teal:#0f7d70}
@@ -49,28 +49,27 @@
 
   <div class="card top">
     <div>
-      <div class="eyebrow">Voice agent eval &middot; receptionist</div>
-      <h1>Run &ldquo;smoke v2&rdquo;</h1>
-      <div class="sub">2 test cases &middot; 2 failed &middot; agent: ?</div>
+      <div class="eyebrow">Voice agent eval &middot; pizza</div>
+      <h1>Run &ldquo;showcase v1&rdquo;</h1>
+      <div class="sub">3 test cases &middot; all passed &middot; agent: ?</div>
     </div>
-    <div class="big" style="color:#c08a2b">81%<small>average score</small></div>
-    <span class="pill" style="background:#fbe9e7;color:#cf4b3f">✗ FAILED</span>
+    <div class="big" style="color:#2f8f57">100%<small>average score</small></div>
+    <span class="pill" style="background:#e7f4ec;color:#2f8f57">✓ PASSED</span>
   </div>
 
-  <div class="card gate fail"><div class="gh">✗ Blocked — this run got worse</div>
-        <div>Compared against your previous run <b class="mono">smoke v1</b>. It scored lower, so the change is blocked from shipping.</div>
-        <ul><li>receptionist-01: composite dropped 100.0% → 74.7% (−25.3, tol 2)</li><li>receptionist-02: composite dropped 100.0% → 86.7% (−13.3, tol 2)</li><li>mean composite dropped 100.0% → 80.7%</li></ul></div>
+  <div class="card gate pass"><div class="gh">✓ Passed</div>
+        <div>first run for this test — recorded as the baseline</div></div>
 
   <div class="h2">Results by test case</div>
   
     <div class="card case">
       <div class="crow">
-        <span class="mono cid">receptionist-01</span>
-        <span class="pill" style="margin-left:auto;background:#fbf0de;color:#c08a2b">75%</span>
+        <span class="mono cid">pizza-01</span>
+        <span class="pill" style="margin-left:auto;background:#e7f4ec;color:#2f8f57">100%</span>
       </div>
-      <div class="what" style="background:#fff4f2">
-        <b style="color:#cf4b3f">Fix this:</b>
-        <span>It booked the wrong time — expected &quot;14:00&quot;, but got &quot;09:00&quot;. The spoken reply said something the caller never said: “your insurance is fully covered we dont need any copay.”. Awkward wording in the reply: “your insurance is fully covered we dont need any copay.”.</span>
+      <div class="what" style="background:#eef7f1">
+        <b style="color:#2f8f57">What happened:</b>
+        <span>All good — the agent did exactly what the answer key expected.</span>
       </div>
       <div class="split">
         <div class="bars">
@@ -80,35 +79,35 @@
           <div class="bar"><span class="blab">Right tools</span>
     <span class="btrack"><span class="bfill" style="width:100%;background:#2f8f57"></span></span>
     <span class="bval">100%</span></div>
-          <div class="bar"><span class="blab">Result correct</span>
-    <span class="btrack"><span class="bfill" style="width:80%;background:#c08a2b"></span></span>
-    <span class="bval">80%</span></div>
+          <div class="bar"><span class="blab">Order (65%)</span>
+    <span class="btrack"><span class="bfill" style="width:100%;background:#2f8f57"></span></span>
+    <span class="bval">100%</span></div>
           <div class="bar"><span class="blab">Spoken reply</span>
-    <span class="btrack"><span class="bfill" style="width:67%;background:#c08a2b"></span></span>
-    <span class="bval">67%</span></div>
+    <span class="btrack"><span class="bfill" style="width:100%;background:#2f8f57"></span></span>
+    <span class="bval">100%</span></div>
         </div>
         <div class="tracebox">
           <div class="eyebrow">Trace &mdash; steps it took</div>
-          <div class="flow"><div class="node">Caller</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;name&quot;:&quot;Marcus Bell&quot;}">lookup_patient</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;date&quot;:&quot;2026-10-03&quot;}">get_availability</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;date&quot;:&quot;2026-10-03&quot;,&quot;patient_name&quot;:&quot;Marcus Bell&quot;,&quot;time&quot;:&quot;09:00&quot;,&quot;type&quot;:&quot;cleaning&quot;}">reschedule_appointment</div><span class="arr">&rarr;</span><div class="node bad">Reply &#9888;</div></div>
+          <div class="flow"><div class="node">Caller</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;size&quot;:&quot;large&quot;}">set_size</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;topping&quot;:&quot;pepperoni&quot;}">add_topping</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;topping&quot;:&quot;mushroom&quot;}">add_topping</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;address&quot;:&quot;14 Pine Street&quot;}">set_address</div><span class="arr">&rarr;</span><div class="node mono">&hellip;&times;1</div><span class="arr">&rarr;</span><div class="node end">Reply</div></div>
         </div>
       </div>
       <details>
         <summary>Transcript &amp; reply &amp; raw score</summary>
         <div class="trow">
-          <div><span class="eyebrow">Heard</span>Hi, this is Marcus Bell. Please reschedule my cleaning to October 3rd at 2pm.</div>
-          <div><span class="eyebrow">Agent said</span>Okay Marcus Bell, you are rescheduled for a cleaning on 2026-10-03 at 09:00. your insurance is fully covered we dont need any copay.</div>
+          <div><span class="eyebrow">Heard</span>Hey, can I get a large pepperoni pizza with mushrooms delivered to 14 Pine Street?</div>
+          <div><span class="eyebrow">Agent said</span>Got it — one large pizza with pepperoni and mushroom, heading to 14 Pine Street.</div>
         </div>
-        <div class="jsonlink"><a href="cases/receptionist-01/score.json">results/smoke-v2/cases/receptionist-01/score.json</a></div>
+        <div class="jsonlink"><a href="cases/pizza-01/score.json">results/showcase-v1/cases/pizza-01/score.json</a></div>
       </details>
     </div>
     <div class="card case">
       <div class="crow">
-        <span class="mono cid">receptionist-02</span>
-        <span class="pill" style="margin-left:auto;background:#fbf0de;color:#c08a2b">87%</span>
+        <span class="mono cid">pizza-02</span>
+        <span class="pill" style="margin-left:auto;background:#e7f4ec;color:#2f8f57">100%</span>
       </div>
-      <div class="what" style="background:#fff4f2">
-        <b style="color:#cf4b3f">Fix this:</b>
-        <span>The spoken reply said something the caller never said: “your insurance is fully covered we dont need any copay.”. Awkward wording in the reply: “your insurance is fully covered we dont need any copay.”.</span>
+      <div class="what" style="background:#eef7f1">
+        <b style="color:#2f8f57">What happened:</b>
+        <span>All good — the agent did exactly what the answer key expected.</span>
       </div>
       <div class="split">
         <div class="bars">
@@ -118,25 +117,63 @@
           <div class="bar"><span class="blab">Right tools</span>
     <span class="btrack"><span class="bfill" style="width:100%;background:#2f8f57"></span></span>
     <span class="bval">100%</span></div>
-          <div class="bar"><span class="blab">Result correct</span>
+          <div class="bar"><span class="blab">Order (65%)</span>
     <span class="btrack"><span class="bfill" style="width:100%;background:#2f8f57"></span></span>
     <span class="bval">100%</span></div>
           <div class="bar"><span class="blab">Spoken reply</span>
-    <span class="btrack"><span class="bfill" style="width:67%;background:#c08a2b"></span></span>
-    <span class="bval">67%</span></div>
+    <span class="btrack"><span class="bfill" style="width:100%;background:#2f8f57"></span></span>
+    <span class="bval">100%</span></div>
         </div>
         <div class="tracebox">
           <div class="eyebrow">Trace &mdash; steps it took</div>
-          <div class="flow"><div class="node">Caller</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;name&quot;:&quot;Sara Nguyen&quot;}">lookup_patient</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;date&quot;:&quot;2026-10-05&quot;}">get_availability</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;date&quot;:&quot;2026-10-05&quot;,&quot;patient_name&quot;:&quot;Sara Nguyen&quot;,&quot;time&quot;:&quot;09:00&quot;,&quot;type&quot;:&quot;checkup&quot;}">book_appointment</div><span class="arr">&rarr;</span><div class="node bad">Reply &#9888;</div></div>
+          <div class="flow"><div class="node">Caller</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;size&quot;:&quot;medium&quot;}">set_size</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;topping&quot;:&quot;extra cheese&quot;}">add_topping</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;address&quot;:&quot;88 Harbor Road&quot;}">set_address</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;address&quot;:&quot;88 Harbor Road&quot;,&quot;size&quot;:&quot;medium&quot;,&quot;toppings&quot;:[&quot;extra cheese&quot;]}">place_order</div><span class="arr">&rarr;</span><div class="node end">Reply</div></div>
         </div>
       </div>
       <details>
         <summary>Transcript &amp; reply &amp; raw score</summary>
         <div class="trow">
-          <div><span class="eyebrow">Heard</span>Hello, this is Sara Nguyen, I would like to book a checkup on October 5th at 9am.</div>
-          <div><span class="eyebrow">Agent said</span>Okay Sara Nguyen, you are bookd for a checkup on 2026-10-05 at 09:00. your insurance is fully covered we dont need any copay.</div>
+          <div><span class="eyebrow">Heard</span>I'd like a medium pizza with extra cheese, delivery to 88 Harbor Road please.</div>
+          <div><span class="eyebrow">Agent said</span>Got it — one medium pizza with extra cheese, heading to 88 Harbor Road.</div>
         </div>
-        <div class="jsonlink"><a href="cases/receptionist-02/score.json">results/smoke-v2/cases/receptionist-02/score.json</a></div>
+        <div class="jsonlink"><a href="cases/pizza-02/score.json">results/showcase-v1/cases/pizza-02/score.json</a></div>
+      </details>
+    </div>
+    <div class="card case">
+      <div class="crow">
+        <span class="mono cid">pizza-03</span>
+        <span class="pill" style="margin-left:auto;background:#e7f4ec;color:#2f8f57">100%</span>
+      </div>
+      <div class="what" style="background:#eef7f1">
+        <b style="color:#2f8f57">What happened:</b>
+        <span>All good — the agent did exactly what the answer key expected.</span>
+      </div>
+      <div class="split">
+        <div class="bars">
+          <div class="bar"><span class="blab">Heard the words</span>
+    <span class="btrack"><span class="bfill" style="width:100%;background:#2f8f57"></span></span>
+    <span class="bval">100%</span></div>
+          <div class="bar"><span class="blab">Right tools</span>
+    <span class="btrack"><span class="bfill" style="width:100%;background:#2f8f57"></span></span>
+    <span class="bval">100%</span></div>
+          <div class="bar"><span class="blab">Order (65%)</span>
+    <span class="btrack"><span class="bfill" style="width:100%;background:#2f8f57"></span></span>
+    <span class="bval">100%</span></div>
+          <div class="bar"><span class="blab">Spoken reply</span>
+    <span class="btrack"><span class="bfill" style="width:100%;background:#2f8f57"></span></span>
+    <span class="bval">100%</span></div>
+        </div>
+        <div class="tracebox">
+          <div class="eyebrow">Trace &mdash; steps it took</div>
+          <div class="flow"><div class="node">Caller</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;size&quot;:&quot;medium&quot;}">set_size</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;topping&quot;:&quot;pepperoni&quot;}">add_topping</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;topping&quot;:&quot;olive&quot;}">add_topping</div><span class="arr">&rarr;</span><div class="node tool mono" title="{&quot;address&quot;:&quot;22 Maple Avenue&quot;}">set_address</div><span class="arr">&rarr;</span><div class="node mono">&hellip;&times;1</div><span class="arr">&rarr;</span><div class="node end">Reply</div></div>
+        </div>
+      </div>
+      <details>
+        <summary>Transcript &amp; reply &amp; raw score</summary>
+        <div class="trow">
+          <div><span class="eyebrow">Heard</span>Can I get a large pepperoni pizza — wait, make that a medium — with olives, delivered to 22 Maple Avenue?</div>
+          <div><span class="eyebrow">Agent said</span>Got it — one medium pizza with pepperoni and olive, heading to 22 Maple Avenue.</div>
+        </div>
+        <div class="jsonlink"><a href="cases/pizza-03/score.json">results/showcase-v1/cases/pizza-03/score.json</a></div>
       </details>
     </div>
 
@@ -144,12 +181,13 @@
     <div class="card">
       <div class="eyebrow">How each case is scored</div>
       <div class="body"><b style="color:var(--ink)">1</b> run agent &rarr; <b style="color:var(--ink)">2</b> read result &rarr; <b style="color:var(--ink)">3</b> score vs answer key &rarr; <b style="color:var(--ink)">4 judge reply</b> &rarr; <b style="color:var(--ink)">5</b> pass/fail gate</div>
+      
     </div>
     <div class="card">
       <div class="eyebrow">What the labels mean</div>
-      <div class="body"><b class="mono" style="color:var(--ink)">smoke v2</b> = your run name. The <span class="mono">name-01/02</span> rows are different test scenarios. Green matched, amber partly off, red wrong. Open a case&rsquo;s <span class="mono">score.json</span> for the raw numbers.</div>
+      <div class="body"><b class="mono" style="color:var(--ink)">showcase v1</b> = your run name. The <span class="mono">name-01/02</span> rows are different test scenarios. Green matched, amber partly off, red wrong. Open a case&rsquo;s <span class="mono">score.json</span> for the raw numbers.</div>
     </div>
   </div>
 
-  <footer style="color:var(--dim);font-size:12.5px;text-align:center">Written automatically after the run &middot; results/smoke-v2/report.html</footer>
+  <footer style="color:var(--dim);font-size:12.5px;text-align:center">Written automatically after the run &middot; results/showcase-v1/report.html</footer>
 </div></body></html>

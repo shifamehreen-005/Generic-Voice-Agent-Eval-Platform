@@ -15,7 +15,6 @@ export interface PizzaGT {
   expectedCalls?: unknown;
 }
 
-const SIZE_RE = /\b(small|medium|large)\b/i;
 const ADDR_RE = /(?:deliver(?:y)? (?:to|at)|to)\s+(.+?)(?:\s+please)?(?:[.!]|$)/i;
 const TOPPING_WORDS = [
   "pepperoni", "mushroom", "mushrooms", "onion", "onions", "olive", "olives",
@@ -31,9 +30,11 @@ function normalizeTopping(raw: string): string {
   return t;
 }
 
-/** Pull size / toppings / address out of free speech. Deterministic, offline. */
+/** Pull size / toppings / address out of free speech. Deterministic, offline.
+ *  Last spoken size wins so "large — wait, medium" corrections stick (CRAWL). */
 export function parseOrder(transcript: string): { size: string | null; toppings: string[]; address: string | null } {
-  const size = SIZE_RE.exec(transcript)?.[1]?.toLowerCase() ?? null;
+  let size: string | null = null;
+  for (const m of transcript.matchAll(/\b(small|medium|large)\b/gi)) size = m[1].toLowerCase();
   const address = ADDR_RE.exec(transcript)?.[1]?.trim().replace(/[.,!?]+$/, "") ?? null;
   const toppings: string[] = [];
   const lower = transcript.toLowerCase();

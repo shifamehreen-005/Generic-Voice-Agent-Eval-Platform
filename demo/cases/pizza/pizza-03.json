@@ -1,0 +1,27 @@
+{
+  "_readme": "Mid-order correction (OpenAI cookbook CRAWL pattern): caller starts with large, then corrects to medium. The agent must keep the final size, not the first one.",
+  "id": "pizza-03",
+  "schemaVersion": 1,
+  "adapter": "pizza",
+  "transcriptText": "Can I get a large pepperoni pizza — wait, make that a medium — with olives, delivered to 22 Maple Avenue?",
+  "referenceTranscript": "Can I get a large pepperoni pizza — wait, make that a medium — with olives, delivered to 22 Maple Avenue?",
+  "speakers": { "primary": "S1", "roster": ["S1"] },
+  "provenance": { "kind": "gold", "author": "engine", "approvedAt": "2026-12-16" },
+  "tags": ["pizza", "order", "fun", "correction"],
+  "groundTruth": {
+    "size": "medium",
+    "toppings": ["pepperoni", "olive"],
+    "address": "22 Maple Avenue",
+    "reply_facts": [
+      { "id": "rf1", "text": "medium" },
+      { "id": "rf2", "text": "pepperoni" },
+      { "id": "rf3", "text": "22 Maple Avenue" }
+    ],
+    "expectedCalls": [
+      { "name": "set_size" },
+      { "name": "add_topping", "ordered": true },
+      { "name": "set_address", "ordered": true },
+      { "name": "place_order", "ordered": true }
+    ]
+  }
+}

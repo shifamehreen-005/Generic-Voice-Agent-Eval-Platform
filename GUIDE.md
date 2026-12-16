@@ -77,7 +77,7 @@ blame the audio/STT first.
 agent-eval/
 ├── README.md              quick start + how you define tests & scoring
 ├── GUIDE.md               this file (deep dive + build-vs-buy pitch + roadmap)
-├── SUBMISSION.md          the narrative / pitch write-up
+├── SUBMISSION.md          the narrative / pitch write-up (start here for demos)
 ├── DECISIONS.md           the design-decision log (why each choice was made)
 ├── package.json           npm scripts (eval, test, eval:real …)
 ├── .env.example           where API keys go (copy to .env; gitignored)
@@ -182,13 +182,17 @@ What it tests: does it book the right thing (code), call the tools in the right
 order (trajectory), and say a reply that confirms the facts without inventing
 anything (judge)? Any key starting with `_` is a human note the loader ignores.
 
-**The four sample cases:**
+**Sample cases (free path):**
 | case | scenario | what it stresses |
 |---|---|---|
-| `dental-fullmouth-01` | 4 teeth dictated | hearing numbers, per-tooth accuracy |
-| `dental-quadrant-02` | 3 teeth dictated | same, smaller |
-| `receptionist-01` | reschedule a cleaning | booking + tool order + reply |
-| `receptionist-02` | book a checkup | booking + reply grounding |
+| `pizza-01` … `pizza-03` | late-night order (+ mid-order size correction) | tools + reply facts + last-intent-wins |
+| `receptionist-01` / `02` | reschedule / book | booking + tool order + reply grounding |
+| `dental-fullmouth-01` / `quadrant-02` | teeth dictated | hearing numbers, per-tooth accuracy |
+| `form-01` / `form-timeout` | streaming field fills | segment delivery, revision, settle timeout |
+| `brief-01` | sectioned visit note | missing fact, invented line, forbidden word |
+
+Crawl / walk framing (OpenAI GPT-Live eval guide): transcript + `segmentsFile` cases are
+**CRAWL**; `audioFile` + real STT is **WALK**. A live sim-caller loop (**RUN**) is roadmap.
 
 ---
 
