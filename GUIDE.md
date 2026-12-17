@@ -77,7 +77,7 @@ blame the audio/STT first.
 agent-eval/
 ├── README.md              quick start + how you define tests & scoring
 ├── GUIDE.md               this file (deep dive + build-vs-buy pitch + roadmap)
-├── SUBMISSION.md          the narrative / pitch write-up
+├── SUBMISSION.md          the narrative / pitch write-up (start here for demos)
 ├── DECISIONS.md           the design-decision log (why each choice was made)
 ├── package.json           npm scripts (eval, test, eval:real …)
 ├── .env.example           where API keys go (copy to .env; gitignored)
@@ -91,10 +91,13 @@ agent-eval/
 │   ├── adapters/
 │   │   ├── dental/        adapter.ts (contract + scoring) + mock.ts (offline agent)
 │   │   ├── receptionist/  adapter.ts + mock.ts
-│   │   └── index.ts       registers the two example adapters
-│   ├── cases/             one .json per test = what's said + the correct answer
-│   │   ├── dental-fullmouth-01.json   dental-quadrant-02.json
-│   │   └── receptionist-01.json       receptionist-02.json
+│   │   ├── pizza/         fun late-night order demo (tools + judged reply)
+│   │   ├── form/          streaming stateful form (start/onSegment/end/drain)
+│   │   ├── brief/         sectioned document + forbidden / heading checks
+│   │   └── index.ts       registers the example adapters
+│   ├── cases/             one .json per test (nested folders are discovered)
+│   │   ├── dental-*.json  receptionist-*.json
+│   │   ├── pizza/         form/  brief/
 │   ├── prompts/           good vs weak system prompts (for the real-agent demo)
 │   │   ├── dental-good.txt   dental-weak.txt
 │   │   └── receptionist-good.txt  receptionist-weak.txt
@@ -179,13 +182,17 @@ What it tests: does it book the right thing (code), call the tools in the right
 order (trajectory), and say a reply that confirms the facts without inventing
 anything (judge)? Any key starting with `_` is a human note the loader ignores.
 
-**The four sample cases:**
+**Sample cases (free path):**
 | case | scenario | what it stresses |
 |---|---|---|
-| `dental-fullmouth-01` | 4 teeth dictated | hearing numbers, per-tooth accuracy |
-| `dental-quadrant-02` | 3 teeth dictated | same, smaller |
-| `receptionist-01` | reschedule a cleaning | booking + tool order + reply |
-| `receptionist-02` | book a checkup | booking + reply grounding |
+| `pizza-01` … `pizza-03` | late-night order (+ mid-order size correction) | tools + reply facts + last-intent-wins |
+| `receptionist-01` / `02` | reschedule / book | booking + tool order + reply grounding |
+| `dental-fullmouth-01` / `quadrant-02` | teeth dictated | hearing numbers, per-tooth accuracy |
+| `form-01` / `form-timeout` | streaming field fills | segment delivery, revision, settle timeout |
+| `brief-01` | sectioned visit note | missing fact, invented line, forbidden word |
+
+Crawl / walk framing (OpenAI GPT-Live eval guide): transcript + `segmentsFile` cases are
+**CRAWL**; `audioFile` + real STT is **WALK**. A live sim-caller loop (**RUN**) is roadmap.
 
 ---
 
@@ -337,13 +344,13 @@ and get the readable summary back. A wrapper around the CLI that already exists.
 
 Small, non-blocking gaps, on record so they're not surprises:
 
-- **`segmentsFile` isn't loaded yet.** `audioFile` real STT works (`--stt openai`);
-  pre-cached `segmentsFile` input is not wired.
-- **Per-call latency is approximate.** `trajectory.ts` pairs a tool call to the next
-  `tool_result` by order, not a call id — fine for the (currently synthetic) latency
-  stat, not yet exact. A `callId` on events is the clean fix.
-- **No parallelism.** `runSet()` is sequential; large suites would want a `--jobs` flag.
 - **Judge weights** are per-adapter (`judgeWeight`) rather than a full `config/score.json`.
 - **CLI parsing is hand-rolled** — works, help text is basic.
+- **Live multi-turn audio bridge** (sim-user TTS ↔ agent ASR in a loop) is not built;
+  cases are still one-shot inputs (`audioFile` / `segmentsFile` / `transcriptText`).
+  That matches OpenAI’s cookbook pattern for tool+judge grading; a NeMo-style live
+  bridge is roadmap work.
 
-None affect the correctness of the scores; they're phase-2 polish.
+Resolved (kept here so old notes don’t mislead): `segmentsFile` streaming delivery,
+`callId` pairing, `--jobs` parallelism, agent-event cache, `--json` / `summary.json`,
+`eval doctor`, and mismatch `heard`/`said`/`layer` feedback are all in the engine today.

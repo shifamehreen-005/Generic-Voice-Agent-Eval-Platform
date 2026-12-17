@@ -8,15 +8,20 @@
   },
   "scripts": {
     "eval": "tsx platform/src/cli.ts",
-    "test": "tsx platform/src/judge.test.ts && tsx platform/src/match.test.ts && tsx demo/adapters/dental/score.test.ts",
+    "test": "tsx platform/src/judge.test.ts && tsx platform/src/match.test.ts && tsx platform/src/loader.test.ts && tsx platform/src/saidDone.test.ts && tsx demo/adapters/dental/score.test.ts && tsx demo/adapters/pizza/score.test.ts && tsx platform/src/cells.test.ts && tsx platform/src/engine.test.ts && tsx platform/src/streaming.test.ts",
+    "talk": "npm run demo",
+    "smoke": "tsx platform/src/cli.ts doctor && tsx platform/src/cli.ts run --adapter dental --provider mock --name smoke --json && tsx platform/src/cli.ts run --adapter receptionist --provider mock --name smoke --json && tsx platform/src/cli.ts run --adapter pizza --provider mock --name smoke --json && tsx platform/src/cli.ts run --adapter form --provider mock --name smoke --json && tsx platform/src/cli.ts run --adapter brief --provider mock --name smoke --json && tsx platform/src/cli.ts suite",
+    "demo": "npm run smoke && npm run eval -- run --adapter pizza --provider mock --name talk --json --no-cache && npm run eval -- run --adapter pizza --provider mock-bug --name talk --json --no-cache; test $? -eq 1 && npm run eval -- suite && echo demo-ok",
     "clean": "node -e \"const fs=require('fs');['results','.cache','demo/cases/audio'].forEach(d=>fs.rmSync(d,{recursive:true,force:true}));console.log('cleaned results/, .cache/, demo/cases/audio/')\"",
     "gen-audio": "tsx demo/gen-audio.ts",
     "eval:real:dental": "tsx demo/gen-audio.ts --adapter dental && tsx platform/src/cli.ts run --adapter dental --provider openai --stt openai --prompt demo/prompts/dental-good.txt --name dental-real",
     "eval:real:dental:weak": "tsx platform/src/cli.ts run --adapter dental --provider openai --stt openai --prompt demo/prompts/dental-weak.txt --name dental-real",
     "eval:real:receptionist": "tsx demo/gen-audio.ts --adapter receptionist && tsx platform/src/cli.ts run --adapter receptionist --provider openai --stt openai --prompt demo/prompts/receptionist-good.txt --name receptionist-real",
     "eval:real:receptionist:weak": "tsx platform/src/cli.ts run --adapter receptionist --provider openai --stt openai --prompt demo/prompts/receptionist-weak.txt --name receptionist-real",
-    "eval:real": "npm run eval:real:dental",
-    "eval:real:weak": "npm run eval:real:dental:weak"
+    "eval:real:pizza": "tsx platform/src/cli.ts run --adapter pizza --provider openai --prompt demo/prompts/pizza-good.txt --name pizza-real",
+    "eval:real:pizza:weak": "tsx platform/src/cli.ts run --adapter pizza --provider openai --prompt demo/prompts/pizza-weak.txt --name pizza-real",
+    "eval:real": "npm run eval:real:pizza",
+    "eval:real:weak": "npm run eval:real:pizza:weak"
   },
   "devDependencies": {
     "@types/node": "^22.20.3",

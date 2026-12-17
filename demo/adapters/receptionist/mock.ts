@@ -38,12 +38,30 @@ export function receptionistAgent(transcript: string, gt: ReceptionGT, buggy: bo
   if (gt.action !== "cancel") { bookArgs.time = bookedTime; bookArgs.type = gt.type; }
   call(bookTool, bookArgs, { confirmed: true });
 
-  // spoken reply the judge will grade
-  const nice = (hhmm?: string) => hhmm ?? "";
+  // spoken reply the judge will grade — use the caller's wording for the date
+  // ("October 3rd"), not the ISO answer key, so reply_facts can match literally.
+  const spokenDate = (iso: string): string => {
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return iso;
+    const day = Number(m[3]);
+    const ord = (day % 10 === 1 && day !== 11) ? "st"
+              : (day % 10 === 2 && day !== 12) ? "nd"
+              : (day % 10 === 3 && day !== 13) ? "rd" : "th";
+    return `${months[Number(m[2]) - 1]} ${day}${ord}`;
+  };
+  const niceTime = (hhmm?: string) => {
+    if (!hhmm) return "";
+    const [hStr, min] = hhmm.split(":");
+    let h = Number(hStr);
+    const ampm = h >= 12 ? "pm" : "am";
+    if (h === 0) h = 12; else if (h > 12) h -= 12;
+    return min === "00" ? `${h}${ampm}` : `${h}:${min}${ampm}`;
+  };
   let reply =
     gt.action === "cancel"
-      ? `Okay ${gt.name}, I have cancelled your ${gt.type ?? "appointment"} on ${gt.date}.`
-      : `Okay ${gt.name}, you are ${gt.action}d for a ${gt.type ?? "visit"} on ${gt.date} at ${nice(bookedTime)}.`;
+      ? `Okay ${gt.name}, I have cancelled your ${gt.type ?? "appointment"} on ${spokenDate(gt.date)}.`
+      : `Okay ${gt.name}, you are ${gt.action}d for a ${gt.type ?? "visit"} on ${spokenDate(gt.date)} at ${niceTime(bookedTime)}.`;
   if (buggy) reply += " your insurance is fully covered we dont need any copay.";  // unsupported + grammar
 
   ev.push({ atMs: t, kind: "assistant_text", data: reply });
