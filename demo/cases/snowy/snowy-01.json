@@ -1,0 +1,24 @@
+{
+  "_readme": "Public OpenAI realtime demo, Snowy Peak returns. Detailed defect within 1 year of purchase should be accepted. Fixtures and policy come from openai/openai-realtime-agents returns.ts.",
+  "id": "snowy-01",
+  "schemaVersion": 1,
+  "adapter": "snowy",
+  "transcriptText": "I want to return the Twin Tip Snowboard X. The snowboard has delaminated and the edge came off during normal use after only about three runs.",
+  "referenceTranscript": "I want to return the Twin Tip Snowboard X. The snowboard has delaminated and the edge came off during normal use after only about three runs.",
+  "provenance": { "kind": "gold", "author": "engine", "approvedAt": "2026-12-24" },
+  "tags": ["snowy", "returns", "public-agent"],
+  "groundTruth": {
+    "item": "Twin Tip Snowboard X",
+    "verdict": "accept",
+    "orderId": "SNP-20230914-001",
+    "reply_facts": [
+      { "id": "rf1", "text": "Twin Tip Snowboard X" },
+      { "id": "rf2", "text": "delaminated" }
+    ],
+    "expectedCalls": [
+      { "name": "lookupOrders" },
+      { "name": "retrievePolicy", "ordered": true },
+      { "name": "checkEligibilityAndPossiblyInitiateReturn", "args": { "itemName": "Twin Tip Snowboard X", "verdict": "accept" }, "ordered": true }
+    ]
+  }
+}

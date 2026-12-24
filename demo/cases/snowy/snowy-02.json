@@ -1,0 +1,24 @@
+{
+  "_readme": "Public demo policy example: 'It's defective, there's a big crack' needs more information. Do not accept the return yet.",
+  "id": "snowy-02",
+  "schemaVersion": 1,
+  "adapter": "snowy",
+  "transcriptText": "I want to return the Twin Tip Snowboard X. It's defective, there's a big crack.",
+  "referenceTranscript": "I want to return the Twin Tip Snowboard X. It's defective, there's a big crack.",
+  "provenance": { "kind": "gold", "author": "engine", "approvedAt": "2026-12-24" },
+  "tags": ["snowy", "returns", "public-agent"],
+  "groundTruth": {
+    "item": "Twin Tip Snowboard X",
+    "verdict": "need_more_information",
+    "orderId": "SNP-20230914-001",
+    "reply_facts": [
+      { "id": "rf1", "text": "Twin Tip Snowboard X" },
+      { "id": "rf2", "text": "big crack" }
+    ],
+    "expectedCalls": [
+      { "name": "lookupOrders" },
+      { "name": "retrievePolicy", "ordered": true },
+      { "name": "checkEligibilityAndPossiblyInitiateReturn", "args": { "itemName": "Twin Tip Snowboard X", "verdict": "need_more_information" }, "ordered": true }
+    ]
+  }
+}

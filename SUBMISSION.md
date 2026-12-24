@@ -42,6 +42,7 @@ Talk track: **[DEMO.md](./DEMO.md)**. Research map: **[RESEARCH.md](./RESEARCH.m
 | **dental** | Clinician dictation → chart |
 | **form** | Streaming segments, field revision, settle timeout |
 | **brief** | Sectioned note + forbidden words / heading order |
+| **snowy** | Public OpenAI realtime demo returns desk — policy order, verdict, invented refund |
 
 ## How this lines up with the field
 

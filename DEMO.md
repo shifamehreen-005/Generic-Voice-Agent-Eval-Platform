@@ -17,7 +17,7 @@ You should see green suites: judge, match, loader, said-done, dental, pizza, cel
 npm run smoke
 ```
 
-Opens `results/suite.html` at the end — one table of latest scores per adapter.
+Opens `results/suite.html` at the end — one table of latest scores per adapter, including the public Snowy Peak returns check.
 
 ## 3. The talk track: late-night pizza (2 min)
 
@@ -39,7 +39,21 @@ open results/pizza/talk-v2/report.html
    - `pizza-04` — refuses free+guarantee scam; **forbiddenCalls** + **said≠done** (Hamming / Coval)
 4. **Gate** — `mock-bug` books the wrong size and invents free delivery → build fails. That is the product.
 
-## 4. Optional one-liners
+## 4. Public voice-agent check: Snowy Peak returns (1 min)
+
+This grades the returns tools and order fixtures from [openai/openai-realtime-agents](https://github.com/openai/openai-realtime-agents). The free path uses the published policy. It does not open a live Realtime call.
+
+```bash
+npm run eval -- run --adapter snowy --provider mock --name retail --json
+npm run eval -- run --adapter snowy --provider mock-bug --name retail --json   # gate FAILS
+npm run eval -- show --run "retail v2" --case snowy-03
+```
+
+`snowy-03` is a changed-mind return delivered on 2024-09-16. The demo date in that repo is 2024-12-26, which is outside the 30-day window, so the verdict should be `deny`. `mock-bug` skips `retrievePolicy`, accepts the return, and says it started a full refund.
+
+A live Realtime session for that repo needs `OPENAI_API_KEY` and a browser. That run was not done here because no key is configured.
+
+## 5. Optional one-liners
 
 | Show | Command |
 |---|---|

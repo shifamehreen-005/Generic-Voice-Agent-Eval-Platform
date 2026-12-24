@@ -11,3 +11,4 @@ import "./receptionist/adapter.ts";  // books/reschedules + a spoken reply that 
 import "./form/adapter.ts";          // streaming form: fields arrive one segment at a time
 import "./brief/adapter.ts";         // sectioned document judged in code + quotes
 import "./pizza/adapter.ts";         // late-night pizza order (fun end-to-end demo)
+import "./snowy/adapter.ts";         // public OpenAI realtime demo: Snowy Peak returns

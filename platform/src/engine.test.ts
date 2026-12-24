@@ -145,7 +145,10 @@ test("exit 4 when the provider key is missing", () => {
     assert.strictEqual(lines.length, 1);
     assert.match(lines[0], /OPENAI_API_KEY/);
     assert.match(lines[0], /\.env/);
-    assert.strictEqual(stdoutJson(res).exit, 4);
+    const summary = stdoutJson(res);
+    assert.strictEqual(summary.exit, 4);
+    assert.strictEqual(summary.gate, "fail");
+    assert.strictEqual(summary.stopped, "provider");
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -157,6 +160,7 @@ test("exit 4 when the cost ceiling is hit, with a partial summary", () => {
     const summary = stdoutJson(res);
     assert.strictEqual(summary.exit, 4);
     assert.strictEqual(summary.stopped, "max-cost");
+    assert.strictEqual(summary.gate, "fail");
     assert.match(res.stderr, /--max-cost/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -148,6 +148,7 @@ npm run eval -- run --cases adapters/sample-case.json --adapter sample
 | **dental** | hears pocket depths, charts each tooth | mis-heard numbers, wrong tooth, wrong order |
 | **form** | fills fields from streaming segments; revises on correction | speaker mix-ups, settle timeouts |
 | **brief** | writes a sectioned note from a visit | missing fact, invented line, forbidden word, bad headings |
+| **snowy** | returns desk from the public OpenAI realtime demo | skipped policy check, wrong return verdict, invented refund |
 
 Each runs offline (`--provider mock`), broken-on-purpose (`mock-bug` where wired), or with a
 **real** LLM agent (`--provider openai` / `anthropic`, needs a key). Prefer mock first.
