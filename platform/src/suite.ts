@@ -6,16 +6,29 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 
 import { join } from "node:path";
 import { resultsRoot } from "./paths.ts";
 
-const DEMOS = ["pizza", "receptionist", "dental", "form", "brief"] as const;
+const DEMOS = ["pizza", "receptionist", "dental", "form", "brief", "snowy"] as const;
 
 function latestRun(adapter: string): { runId: string; label: string; dir: string } | null {
   const root = join(resultsRoot(), adapter);
   if (!existsSync(root)) return null;
-  const dirs = readdirSync(root).filter((d) => existsSync(join(root, d, "summary.json"))).sort();
+  const dirs = readdirSync(root).filter((d) => existsSync(join(root, d, "summary.json")));
   if (!dirs.length) return null;
+  // Folder names sort by label, so "smoke-v16" would hide a later "retail-v2".
+  dirs.sort((a, b) => stamp(root, a).localeCompare(stamp(root, b)));
   const runId = dirs.at(-1)!;
   const summary = JSON.parse(readFileSync(join(root, runId, "summary.json"), "utf8"));
   return { runId, label: summary.run ?? runId, dir: join(root, runId) };
+}
+
+function stamp(root: string, runId: string): string {
+  const runPath = join(root, runId, "run.json");
+  if (!existsSync(runPath)) return runId;
+  try {
+    const run = JSON.parse(readFileSync(runPath, "utf8"));
+    return String(run.timestamp ?? runId);
+  } catch {
+    return runId;
+  }
 }
 
 function esc(s: unknown): string {

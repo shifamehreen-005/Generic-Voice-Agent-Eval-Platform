@@ -26,3 +26,15 @@ simulation + API-state metrics.
 - Human review queues for judge calibration (Coval) — provenance gold/silver is the hook
 
 Those are phase-2. The free path already demonstrates the same *grading ideas* peers charge for.
+
+## Checked 2026-12-24
+
+Primary sources re-read for this pass:
+
+- Vapi: [Evals](https://docs.vapi.ai/observability/evals-quickstart) check the next decision in a fixed text context. [Simulations](https://docs.vapi.ai/observability/simulations-overview) run a full chat or voice conversation. Vapi says Evals do not test speech recognition, audio quality, or turn-taking.
+- Coval: a run combines an agent, a persona, a test set, and metrics, including deterministic API-state checks. Source: [Coval simulations](https://docs.coval.ai/concepts/simulations/overview) and [metrics](https://docs.coval.ai/concepts/metrics/overview).
+- Pipecat Evals: scripted turns or a simulated caller, in text or audio, against the same agent pipeline. Source: [Pipecat Evals overview](https://docs.pipecat.ai/pipecat/evals/overview).
+- LiveKit: unit tests assert tool calls turn by turn; simulations cover longer conversations. Source: [LiveKit testing overview](https://docs.livekit.io/agents/start/testing/).
+- Public agent used for the end-to-end check: [openai/openai-realtime-agents](https://github.com/openai/openai-realtime-agents), MIT, customer-service retail scenario. Its README says the live demo needs an OpenAI key and a browser, and that the demo verification tools always return success.
+
+What this platform still does not do: place a live phone or WebRTC call to an arbitrary hosted agent.

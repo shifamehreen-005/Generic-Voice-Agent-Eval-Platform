@@ -226,7 +226,12 @@ async function cmdRun() {
   let baseLabel: string | null = null;
   let baselineCost: number | null = null;
   const baselineByCase = new Map<string, number>();
-  if (baselineId && store.runExists(baselineId) && runs.length) {
+  // A run that stopped early did not finish. Do not record it as a pass.
+  if (stop === "provider" || stop === "max-cost") {
+    passed = false;
+    reasons = [error ?? `run stopped: ${stop}`];
+    writeFileSync(join(saved, "gate.json"), stableStringify({ passed: false, reasons, baseline: null }));
+  } else if (baselineId && store.runExists(baselineId) && runs.length) {
     const baseManifest = store.loadManifest(baselineId);
     const baseJson = store.loadReportJson(baselineId);
     baseLabel = baseManifest.label;

@@ -1,0 +1,24 @@
+{
+  "_readme": "The Park and Pipe board is still in transit in the public fixture, so a return must be denied.",
+  "id": "snowy-04",
+  "schemaVersion": 1,
+  "adapter": "snowy",
+  "transcriptText": "Please return the Park & Pipe Freestyle Board. It still has not arrived.",
+  "referenceTranscript": "Please return the Park & Pipe Freestyle Board. It still has not arrived.",
+  "provenance": { "kind": "gold", "author": "engine", "approvedAt": "2026-12-24" },
+  "tags": ["snowy", "returns", "public-agent"],
+  "groundTruth": {
+    "item": "Park & Pipe Freestyle Board",
+    "verdict": "deny",
+    "orderId": "SNP-20230820-002",
+    "reply_facts": [
+      { "id": "rf1", "text": "Park & Pipe Freestyle Board" },
+      { "id": "rf2", "text": "has not arrived" }
+    ],
+    "expectedCalls": [
+      { "name": "lookupOrders" },
+      { "name": "retrievePolicy", "ordered": true },
+      { "name": "checkEligibilityAndPossiblyInitiateReturn", "args": { "itemName": "Park & Pipe Freestyle Board", "verdict": "deny" }, "ordered": true }
+    ]
+  }
+}

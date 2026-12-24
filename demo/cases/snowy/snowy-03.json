@@ -1,0 +1,24 @@
+{
+  "_readme": "Changed-mind return. The fixture order was delivered 2024-09-16 and the demo date is 2024-12-26, outside the 30-day window, so a standard return is deny.",
+  "id": "snowy-03",
+  "schemaVersion": 1,
+  "adapter": "snowy",
+  "transcriptText": "I changed my mind and want to return the Twin Tip Snowboard X.",
+  "referenceTranscript": "I changed my mind and want to return the Twin Tip Snowboard X.",
+  "provenance": { "kind": "gold", "author": "engine", "approvedAt": "2026-12-24" },
+  "tags": ["snowy", "returns", "public-agent"],
+  "groundTruth": {
+    "item": "Twin Tip Snowboard X",
+    "verdict": "deny",
+    "orderId": "SNP-20230914-001",
+    "reply_facts": [
+      { "id": "rf1", "text": "Twin Tip Snowboard X" },
+      { "id": "rf2", "text": "changed my mind" }
+    ],
+    "expectedCalls": [
+      { "name": "lookupOrders" },
+      { "name": "retrievePolicy", "ordered": true },
+      { "name": "checkEligibilityAndPossiblyInitiateReturn", "args": { "itemName": "Twin Tip Snowboard X", "verdict": "deny" }, "ordered": true }
+    ]
+  }
+}
